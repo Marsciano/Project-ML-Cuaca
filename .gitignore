@@ -1,0 +1,4 @@
+*.zip
+dataset_cuaca/
+.venv/
+__pycache__/
