@@ -5,6 +5,7 @@ import pandas as pd
 import streamlit as st
 import tensorflow as tf
 from PIL import Image, ImageOps
+import penyaring
 
 ROOT = Path(__file__).resolve().parent
 UKURAN = 160   # harus sama dengan latih.py
@@ -40,6 +41,11 @@ def muat():
     kelas = json.loads((ROOT / "model" / "kelas.json").read_text())
     return model, kelas
 
+@st.cache_resource
+def muat_penyaring():
+    data = np.load(penyaring.BERKAS)
+    return penyaring.ekstraktor(), data["acuan"].astype("float32"), float(data["ambang"])
+
 with st.sidebar:
     st.header("Pilih foto")
     sumber = st.radio("Sumber foto", ["Unggah file", "Kamera"], horizontal=True)
@@ -62,28 +68,34 @@ with tab_kenali:
                 f'<div style="font-size:40px">{ikon}</div><p>{nama}</p></div>', unsafe_allow_html=True)
     else:
         gambar = ImageOps.exif_transpose(Image.open(berkas)).convert("RGB")
-        model, kelas = muat()
         x = tf.image.resize(np.array(gambar), (UKURAN, UKURAN))
-        with st.spinner("Membaca langit..."):
-            peluang = model.predict(x[tf.newaxis], verbose=0)[0]
-        i = int(peluang.argmax())
-        nama, ikon, atas, bawah, saran = CUACA[kelas[i]]
+        ekstraktor, acuan, ambang = muat_penyaring()
+        v = penyaring.ciri(ekstraktor, x[tf.newaxis])
+        if penyaring.skor(v, acuan)[0] < ambang:
+            st.image(gambar, width=420)
+            st.error("Bukan foto cuaca. Unggah foto berawan, petir, hujan, salju, atau matahari terbit.")
+        else:
+            model, kelas = muat()
+            with st.spinner("Membaca langit..."):
+                peluang = model.predict(x[tf.newaxis], verbose=0)[0]
+            i = int(peluang.argmax())
+            nama, ikon, atas, bawah, saran = CUACA[kelas[i]]
 
-        kiri, kanan = st.columns(2, gap="large")
-        kiri.image(gambar, use_container_width=True)
-        with kanan:
-            st.markdown(
-                f'<div class="langit" style="background:linear-gradient({atas},{bawah})">'
-                f'<div class="ikon">{ikon}</div><div class="nama">{nama}</div>'
-                f'<p>Keyakinan {peluang[i]:.1%}</p><p>{saran}</p></div>', unsafe_allow_html=True)
-            if peluang[i] < 0.6:
-                st.warning("Model kurang yakin. Coba foto lain yang lebih jelas.")
-            for j in np.argsort(peluang)[::-1]:
-                n, ik, a, b, _ = CUACA[kelas[j]]
+            kiri, kanan = st.columns(2, gap="large")
+            kiri.image(gambar, use_container_width=True)
+            with kanan:
                 st.markdown(
-                    f'<div class="bar"><span>{ik} {n}</span><div class="jalur">'
-                    f'<div class="isi" style="width:{peluang[j]*100:.1f}%;background:{b}"></div></div>'
-                    f'<span>{peluang[j]:.1%}</span></div>', unsafe_allow_html=True)
+                    f'<div class="langit" style="background:linear-gradient({atas},{bawah})">'
+                    f'<div class="ikon">{ikon}</div><div class="nama">{nama}</div>'
+                    f'<p>Keyakinan {peluang[i]:.1%}</p><p>{saran}</p></div>', unsafe_allow_html=True)
+                if peluang[i] < 0.6:
+                    st.warning("Model kurang yakin. Coba foto lain yang lebih jelas.")
+                for j in np.argsort(peluang)[::-1]:
+                    n, ik, a, b, _ = CUACA[kelas[j]]
+                    st.markdown(
+                        f'<div class="bar"><span>{ik} {n}</span><div class="jalur">'
+                        f'<div class="isi" style="width:{peluang[j]*100:.1f}%;background:{b}"></div></div>'
+                        f'<span>{peluang[j]:.1%}</span></div>', unsafe_allow_html=True)
 
 with tab_model:
     st.write("Empat model dilatih dan diuji pada data uji yang sama: ANN, CNN, "
