@@ -40,6 +40,36 @@ Saya membandingkan empat model:
 
 Hasil lengkapnya bisa dilihat di tab **Tentang model** pada aplikasi atau di folder [`hasil`](hasil).
 
+## Grafik latih
+
+Akurasi dan loss selama pelatihan, untuk data latih dan validasi.
+
+**ANN**
+
+![Grafik latih ANN](hasil/grafik_ann.png)
+
+**CNN**
+
+![Grafik latih CNN](hasil/grafik_cnn.png)
+
+**CNN perbaikan**
+
+![Grafik latih CNN perbaikan](hasil/grafik_cnn_perbaikan.png)
+
+**MobileNetV2**
+
+![Grafik latih MobileNetV2](hasil/grafik_mobilenetv2.png)
+
+## Hasil pengujian
+
+Confusion matrix menunjukkan kelas mana yang tertukar.
+
+| ANN | CNN |
+|:---:|:---:|
+| ![Confusion matrix ANN](hasil/confusion_ann.png) | ![Confusion matrix CNN](hasil/confusion_cnn.png) |
+| **CNN perbaikan** | **MobileNetV2** |
+| ![Confusion matrix CNN perbaikan](hasil/confusion_cnn_perbaikan.png) | ![Confusion matrix MobileNetV2](hasil/confusion_mobilenetv2.png) |
+
 ## Yang masih bisa diperbaiki
 
 Foto petir dan salju berasal dari satu dataset, sedangkan berawan dan matahari terbit dari dataset lain, jadi model mungkin ikut mengenali ciri sumbernya. Penolakan foto bukan cuaca juga belum sempurna, terutama untuk foto luar ruangan.
