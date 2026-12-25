@@ -76,5 +76,6 @@ Foto petir dan salju berasal dari satu dataset, sedangkan berawan dan matahari t
 
 ## Sumber dataset
 
-- Weather dataset: (isi tautan)
-- Multi-class Weather Dataset: (isi tautan)
+- Weather dataset:
+  - https://www.kaggle.com/datasets/pratik2901/multiclass-weather-dataset
+  - https://www.kaggle.com/datasets/jehanbhathena/weather-dataset?select=dataset
