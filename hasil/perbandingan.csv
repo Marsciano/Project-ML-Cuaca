@@ -1,0 +1,5 @@
+model,akurasi_val,akurasi_test
+ann,0.7045,0.6732
+cnn,0.8153,0.8028
+cnn_perbaikan,0.8778,0.8789
+mobilenetv2,0.9631,0.9549

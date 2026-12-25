@@ -1,0 +1,15 @@
+[project]
+name = "Project-ML-Cuaca"
+version = "0.1.0"
+description = "Default template for PDM package"
+authors = [
+    {name = "Julian", email = "trijuliantri3@gmail.com"},
+]
+dependencies = ["tensorflow>=2.22.0", "streamlit>=1.68.0", "pillow>=13.0.0", "numpy>=2.5.5", "pandas>=3.1.2", "scikit-learn>=1.10.0", "matplotlib>=3.11.2"]
+requires-python = "==3.13.*"
+readme = "README.md"
+license = "MIT"
+
+
+[tool.pdm]
+distribution = false

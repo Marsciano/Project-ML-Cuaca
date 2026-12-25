@@ -2,3 +2,4 @@
 dataset_cuaca/
 .venv/
 __pycache__/
+.pdm-python
